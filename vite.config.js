@@ -4,19 +4,25 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [vue()],
-  server: {
-    proxy: {
-      // 所有以 /api 开头的请求，都会被代理到目标地址
-      '/api': {
-        target: 'https://mock.apifox.com/m1/4443241-0-default', // 你的接口地址
-        changeOrigin: true, // 开启跨域
-        rewrite: (path) => path.replace(/^\/api/, '') // 把 /api 去掉，拼接真实路径
-      }
-    }
-  },
+
+  // 打包静态资源用相对路径，部署不白屏
+  base: './',
+
   resolve: {
     alias: {
+      // 配置 @ 指向 src，以后可以随便用 @/xxx
       '@': path.resolve(__dirname, './src')
+    }
+  },
+
+  build: {
+    // 打包分包拆分，减小首屏体积
+    rollupOptions: {
+      output: {
+        chunkFileNames: 'assets/js/[name]-[hash].js',
+        entryFileNames: 'assets/js/[name]-[hash].js',
+        assetFileNames: 'assets/[ext]/[name]-[hash].[ext]'
+      }
     }
   }
 })
